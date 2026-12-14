@@ -1,0 +1,146 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+.openidea/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+### VS Code ###
+.vscode/
+.claude/
+.codex
+.cursor
+### Mac OS ###
+.DS_Store
+
+.flattened-pom.xml
+**/dependency-reduced-pom.xml
+
+### Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+### Docs
+docs/_build
+.venv/
+
+
+# vibe coding
+.claude
+openspec
+.omc/
+.qoder/
+.cursor/
+.codex-tmp/
+
+##Log
+logs/
+
+## Frontend (all frontend/ directories across examples and extensions)
+# Dependencies
+**/frontend/node_modules/
+# Build output
+**/frontend/dist/
+**/frontend/build/
+**/frontend/.output/
+# Vite / bundler caches
+**/frontend/.vite/
+**/frontend/.cache/
+**/frontend/.parcel-cache/
+# Type-check / tsc output
+**/frontend/*.tsbuildinfo
+# Env files (may contain secrets)
+**/frontend/.env.local
+**/frontend/.env.*.local
+# Coverage
+**/frontend/coverage/
+# Storybook
+**/frontend/storybook-static/
+# boba-tea-shop: generated static assets served by the supervisor-agent
+**/boba-tea-shop/supervisor-agent/**/static/
+# copilotkit: frontend-maven-plugin npm build output served from the jar
+agentscope-examples/agentscope-copilotkit/src/main/resources/static/
+
+##agentscope
+.agentscope/
+
+## harness db
+**/*.db
+
+.dev-stack/
+
+# Mintlify documentation dependencies and local preview
+/docs/node_modules/
+/docs/.mintlify/
+
+# Local dependencies, caches, reports and build output across all modules
+node_modules/
+.pnpm-store/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Temporary files, logs, binary packages and local databases
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+*.class
+*.jar
+*.war
+*.zip
+# Published JEV example downloads, including release snapshots
+!/docs/examples/jev/tool-guard-benchmark.zip
+!/docs/v*/assets/examples/jev/tool-guard-benchmark.zip
+*.tar
+*.gz
+*.tgz
+*.exe
+*.dll
+*.dylib
+*.so
+*.pyc
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local credentials; example templates are source files
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
