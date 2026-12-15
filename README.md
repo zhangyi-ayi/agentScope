@@ -10,7 +10,7 @@
 
 1. 第一次普通克隆本学习仓库，之后每次开始前在根目录执行 `git pull --ff-only`。如果有本地未提交进度，先核对并保存，避免覆盖。
 2. 用编码助手打开**学习仓库根目录**（不是只打开 `agentscope-java/`）。IDEA 可导入 `agentscope-java/pom.xml`，使用 JDK 17。
-3. 输入：「读取根目录 AGENTS.md 和 docs/progress.md，按 docs/plan.md 继续带教。」
+3. 输入：「读取根目录 AGENTS.md、docs/progress.md 和 docs/teaching.md，按当前课的下次起点继续带教。」
 4. 下课时说「记录本次进度」，核对记录后提交并推送。只有已推送的内容会出现在其他电脑上，不依赖助手记住聊天记录。
 
 仅同步课程、脱敏的学习记录和实验代码，不提交 API Key、真实连接配置、运行数据库或私人博客数据。
