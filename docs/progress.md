@@ -1,8 +1,8 @@
 # 学习进度
 
-- 已完成：7 / 40；实验：0 / 5。第 07 课「消息体系」7.1 至 7.5 均已通过。
-- 当前：第二篇 · 第二阶段 · 第 08 课「模型适配」8.1 至 8.5 已通过，8.6 消息到 DashScope 请求进行中。
-- 已讲：第 01 课模型基础；第 02 课 HTTP 调用、请求/响应、Temperature、usage、流式协议；第 03 课用 Java `List<Message>` 维护多轮历史、对比完整历史与仅最新消息，并观察输入文本增长。 第 04 课讲解 Prompt、Context、Tool、Memory、RAG、Agent 与 Workflow 的职责边界。 第 05 课已核对 AgentScope Java 模块边界，并从根 POM 抽取顶层模块及代表性依赖。 第 05 课已区分根 POM 聚合模块树、代表性模块代码依赖、BOM 版本管理的观察点。 第 05 课阅读 `agentscope-java/AGENTS.md` 与根 POM，梳理模块层级、职责、依赖方向及 BOM 管理边界。 第 06 课定位到 quickstart 示例，初步查看 builder、system prompt、model、Toolkit 与 streamEvents 入口。 第 06 课从 `BasicChatExample.java` 观察 ReActAgent builder、用户消息入口和流式文本事件。 第 07 课初读 AgentScope Java 的 Msg/UserMessage/ContentBlock 结构及代表性行为测试。
+- 已完成：8 / 40；实验：0 / 5。第 08 课「模型适配」8.1 至 8.6 均已通过。
+- 当前：第二篇 · 第三阶段「执行机制」· 第 09 课 Reactor 进行中，9.1 Mono/Flux 区别与模型返回类型待学员验收。
+- 已讲：第 01 课模型基础；第 02 课 HTTP 调用、请求/响应、Temperature、usage、流式协议；第 03 课用 Java `List<Message>` 维护多轮历史、对比完整历史与仅最新消息，并观察输入文本增长。 第 04 课讲解 Prompt、Context、Tool、Memory、RAG、Agent 与 Workflow 的职责边界。 第 05 课已核对 AgentScope Java 模块边界，并从根 POM 抽取顶层模块及代表性依赖。 第 05 课已区分根 POM 聚合模块树、代表性模块代码依赖、BOM 版本管理的观察点。 第 05 课阅读 `agentscope-java/AGENTS.md` 与根 POM，梳理模块层级、职责、依赖方向及 BOM 管理边界。 第 06 课定位到 quickstart 示例，初步查看 builder、system prompt、model、Toolkit 与 streamEvents 入口。 第 06 课从 `BasicChatExample.java` 观察 ReActAgent builder、用户消息入口和流式文本事件。 第 07 课初读 AgentScope Java 的 Msg/UserMessage/ContentBlock 结构及代表性行为测试。第 09 课 9.1 对比 `Mono`、`Flux`，追踪 `Model.stream()` 和 DashScope 流式/非流式实现；理解待学员验收。
 - 已验证：第 01、02 课验收通过。第 03 课验收通过：学员正确维护并解释 user → assistant → user 的历史顺序，说明只发最新消息会丢失标题上下文；本地程序运行得到完整历史 `String.length()` 合计 48、仅最新消息 12；能说明该值是 Java UTF-16 代码单元长度，不能当作模型 prompt_tokens，模型 tokenizer 和消息格式开销会影响实际用量。代码经检查修复后 Java 17 源码模式运行通过。 第 04 课分类题通过：A–G 分别映射到 Prompt、Context、Tool、Memory、RAG、Agent、Workflow；能说明 Prompt 与 Context 有包含关系、Memory 的相关内容按需进入 Context。 第一阶段综合验收通过：学员能说明 Java HttpClient 通过 HTTP POST 调用模型并解析响应；模型只能看到应用提供的信息；Agent 系统可协调工具调用和后续处理，实际工具由应用/运行时执行。 第 05 课证据：根 POM packaging=pom，列出 7 个顶层 modules；已确认 Harness→Core、模型扩展→Core、Durable Worker→Durable Runtime 等直接依赖，并确认 BOM 通过 dependencyManagement 导入。尚待学员区分 `<modules>`、`<dependencies>` 与 `<dependencyManagement>`。 依据已核对：根 POM `<modules>` 列有 7 个顶层模块；代表性依赖为 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime、Paw 示例→Harness/模型/渠道扩展。根 `dependencyManagement` 导入两个 BOM；其含义待学员解释。 学员已正确解释：根 `<modules>` 表示 Reactor 聚合而非根代码依赖；导入 `agentscope-bom` 管理版本而非加入运行时；实际模块依赖声明在对应 POM 的 `<dependencies>`。 第 05 课验收通过：学员正确区分 `<modules>` 聚合、子模块 `<dependencies>` 代码依赖与 `dependencyManagement` 版本管理；写出 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime，并准确概括 Core、Harness、Extensions、Durable、Examples、BOM、Distribution 职责。补充区分 `agentscope-dependencies-bom`（第三方依赖版本）与 `agentscope-bom`（AgentScope 模块版本）。 第 06 课源码证据：`agentscope-examples/documentation/src/main/java/io/agentscope/examples/documentation2/quickstart/BasicChatExample.java` 第 61–67 行组装 agent；第 47–53 行检查 `DASHSCOPE_API_KEY`；第 66 行传入空 `Toolkit`，未注册具体工具；第 83 行创建 `UserMessage`，第 86 行进入 `streamEvents`，第 89–90 行打印 `TextBlockDeltaEvent` 的增量。只读核对，未运行。 第 06 课源码题通过：学员正确说明 builder 的名称、系统提示、模型和 Toolkit 配置；识别空 Toolkit 未注册工具；定位 `UserMessage` 构造、`streamEvents` 调用和 `TextBlockDeltaEvent` 增量打印（第 83、86、89–90 行）。源码仅阅读，未运行。 第 07 课源码位置已核对（不代表概念已验收）：`Msg.java:67` 保存 role、ContentBlock 列表、metadata 等；`UserMessage.java:39–71` 将 String 包成 TextBlock 或接收多个块并固定 USER；`ContentBlock.java:60` 为 sealed 类型层级；`Msg.getTextContent()` 只拼接文本块。已读相关测试源码，未运行测试。
 - 7.1 已验证：学员正确区分 2 条消息与各自的 3、1 个内容块，并说明内容块列表能区分类型、保留顺序、便于扩展。
 - 7.2 已验证：学员预测输出 USER，说明 `Msg` 是变量声明类型，`UserMessage` 通过 `super` 传入 `MsgRole.USER`，并正确改用 `AssistantMessage` 保存助手回复。
@@ -15,15 +15,19 @@
 - 8.3 已验证：学员正确预测 `alpha`、`beta`、`alpha` 三次解析只调用两次工厂，输出两条创建日志后为 `true`、`false`；理解相同标识第三次命中缓存。只核对源码并口头推导，未运行测试。
 - 8.4 已验证：学员正确预测 `false`、`true`、`false` 和两次工厂调用。能说明在 `ENABLED`、仅标准字段且未指定 `cacheId` 时，配置对象引用不同但字段相同可得到相同指纹；同一模型标识下更换 API Key 则缓存键不同。
 - 8.5 已验证：学员正确预测未设置 `stream` 时传给 DashScope Builder 的 `modelName=qwen-plus、stream=true`，显式 `stream(false)` 时为 `modelName=qwen-plus、stream=false`；能解释 `Boolean` 的 `null` 表示未设置，区别于显式 `false`。只读核对 `ModelCreationContext.java:50、103、238` 和 `DashScopeModelProvider.java:74、84、93`，未运行框架测试。
-- 8.6 进行中：学员已预测 `model=qwen-plus`、角色应为小写 `user`，并理解文本内容来自两个文本块；已纠正两个文本块仍属于一条 `input.messages`，内容以换行拼接。适配器职责待补答。源码与 formatter 测试只读核对，未运行测试。
+- 8.6 已验证：学员正确说明 `UserMessage` 是框架内部消息，直接序列化不符合 DashScope 请求结构；需先转换成 `DashScopeMessage`，再结合模型名和生成参数组装 `DashScopeRequest`。此前已反馈角色拼写及一条纯文本消息内两个文本块的换行拼接规则。
+- 第二阶段综合验收通过：学员能从用户输入追踪到 `UserMessage` → `ReActAgent.streamEvents` → `Model.stream`（由 `DashScopeChatModel` 实现）→ `DashScopeMessage` → `DashScopeRequest` → JSON → HTTP POST。能说明直接注入实现 `Model` 的本地 `MockModel` 后，可保留 `UserMessage` 和 `ReActAgent`，无需 DashScope 的 Provider、格式化器和 HTTP 客户端。
+- 第 09 课 9.1（带教源码核对与演示）：对比 `Mono` 的 0 到 1 个元素与 `Flux` 的 0 到多个元素；核对 `Model.stream()`、`ChatModelBase.stream()/doStream()`、`DashScopeChatModel` 流式分支及非流式 `Flux.just` 包装。JShell 使用本地 Reactor 3.8.6 和已编译 `ChatResponse` 验证空 `Mono`、单元素 `Mono`、三个响应的 `Flux`、单响应 `Flux` 的信号顺序。学员理解尚待验收。
 
 ## 下次从这里开始
 
-第 08 课 8.6 待补答：为什么需要用 formatter 把 `UserMessage` 转成 `DashScopeMessage`，而不是直接序列化 `UserMessage`？答完后做阶段 2 综合验收。
+第 09 课 Reactor 进行中，当前步骤 9.1：`Mono` 与 `Flux` 的元素数量语义，以及 `Model.stream()` 为什么使用 `Flux<ChatResponse>`。先请学员回答：1. 查询一篇文章可能查不到或查到一篇；模型流式输出可能产生多个响应片段。这两种场景各适合 `Mono` 还是 `Flux`，可能发出几个元素？2. DashScope 关闭流式时，`Model.stream()` 的返回类型为什么仍是 `Flux`？请结合下面的源码路径说明。
+
+源码入口：`agentscope-java/agentscope-core/src/main/java/io/agentscope/core/model/Model.java:34`、`ChatModelBase.java:90、149`；DashScope 对照 `agentscope-java/agentscope-extensions/agentscope-extensions-model/agentscope-extensions-model-dashscope/src/main/java/io/agentscope/extensions/model/dashscope/DashScopeChatModel.java:352、366–386`。本地 HTTP 流式测试在 `DashScopeHttpClientTest.java:526–556`。
 
 已完成的本地实验在 `labs/lesson-02-model-http/ModelHttpDemo.java`：POST 请求经 `mockSend` 返回固定响应；运行验证过状态码 200、回复文本和 usage。它没有访问 `blog.invalid`。 第 03 课代码在 `labs/lesson-03-mini-chat/MiniChatDemo.java`，展示完整历史和仅最新消息的输入长度对比。
 
-下一步：进入框架前先读 `agentscope-java/AGENTS.md`。8.6 小题通过后做阶段 2 综合验收：画出从示例到模型适配层的消息路径，指出可替换的依赖。第 08 课验收通过后再更新完成课数。
+下一步：根据学员回答核对两类 Publisher 的元素数量语义，以及非流式结果如何通过 `Flux.just` 适配统一接口；再进入 `map` 与 `flatMap`。最小示例已通过 JShell 演示，本课未新增实验文件。
 
 ## 实验里程碑
 
@@ -87,3 +91,6 @@
 - 2026-12-17｜第 08 课 8.5 通过｜学员正确区分 `stream` 未设置和显式关闭，解释 `Boolean` 的三态以及 `qwen-plus` 的来源｜聊天预测题，无新增实验文件｜无 8.5 待验收项｜下次从 8.6 模型适配器开始。
 - 2026-12-17｜第 08 课 8.6 进行中｜本地 `2.1.0-SNAPSHOT`：从 `UserMessage.java:39` 和 `Model.java:34` 追到 `DashScopeChatModel.java:316、323`；核对 `DashScopeMessageConverter.java:271、287、315` 的角色和文本转换、`DashScopeChatFormatter.java:425` 的请求组装、`DashScopeHttpClient.java:689、312` 的序列化与流式传输。对照 `DashScopeChatFormatterTest.java:70` 的单条纯文本断言｜只读源码与测试，未运行框架测试或访问模型服务，无新增实验文件｜待验证消息条数与请求字段归属｜下次先反馈一条消息含两个文本块的预测题。
 - 2026-12-17｜第 08 课 8.6 进行中｜学员回答 `qwen-plus`、`usre`、两文本块内容和两条消息；已确认模型名正确，纠正角色应为 `user`、两个块属于一条 `DashScopeMessage` 且内容按 `\n` 拼接。已解释 `UserMessage` 与 DashScope 请求 DTO 的协议边界，待学员用一句话复述 formatter 的必要性｜无新增实验文件；只读源码与测试，未运行框架测试或访问模型服务｜8.6 适配器职责待验收｜下次补答“内部消息对象为何不能直接作为服务商请求”。
+- 2026-12-17｜第 08 课 8.6 通过，阶段 2 综合验收待答｜学员正确区分单条消息转换与完整请求组装，说明直接序列化内部对象无法满足服务商协议。只读核对 `DashScopeChatFormatter.java:99、425` 和 `DashScopeHttpClient.java:689`｜聊天补答，无新增实验文件；未运行框架测试或访问模型服务｜从示例到适配层的消息路径和依赖替换待验收｜下次先反馈「什么是线程池？」箭头图和本地模拟模型替换方案。
+- 2026-12-17｜第 08 课完成，第二阶段综合验收通过｜学员口头推导「什么是线程池？」从输入到 DashScope HTTP POST 的路径，并说明本地模拟模型的替换范围。只读核对 `Model.java:34、42`、`ReActAgent.java:7005` 的实例注入及 `BasicChatExample.java:47` 的示例启动检查｜无新增实验文件，未运行框架测试或访问真实模型服务｜本阶段无待验收项｜下次从第 09 课 Reactor 的 `Mono` 与 `Flux` 开始。
+- 2026-12-17｜第 09 课 9.1 进行中｜讲解 `Mono` 与 `Flux` 的元素数量差别，核对 AgentScope `2.1.0-SNAPSHOT` 中 `Model.stream`、`ChatModelBase`、DashScope 流式与非流式分支，以及 SSE 测试断言。JShell 本地演示输出为空 Mono 完成、单条 Mono 一次 `onNext`、三条 Flux 三次 `onNext`、非流式单结果 Flux 一次 `onNext`｜使用本机 Reactor Core `3.8.6` 和框架已编译类，无新增实验文件；未运行框架测试或访问模型服务｜等待学员解释两类场景的类型选择和统一 `Flux` 返回契约｜下次先按 9.1 练习反馈，再讲 `map` 与 `flatMap`。
