@@ -114,11 +114,17 @@ class ModelRegistryTest {
 
     @Test
     void resolve_caching_returnsSameInstance() {
-        ModelRegistry.registerFactory("local:(.+)", id -> new StubModel(id));
+        ModelRegistry.registerFactory("local:(.+)", id -> {
+            System.out.println("Creating model " + id);
+            return new StubModel(id);
+        });
 
         Model a = ModelRegistry.resolve("local:alpha");
-        Model b = ModelRegistry.resolve("local:alpha");
-        assertSame(a, b);
+        Model b = ModelRegistry.resolve("local:beta");
+        Model c = ModelRegistry.resolve("local:alpha");
+
+        System.out.println(a == c);
+        System.out.println(a == b);
     }
 
     @Test

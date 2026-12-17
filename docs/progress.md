@@ -1,18 +1,29 @@
 # 学习进度
 
-- 已完成：1 / 40；实验：0 / 5。第 02 课进行中，待重做第二轮消息构造练习。
-- 当前：第一篇 · 第一阶段 · 第 02 课「脱离框架调用模型」。
-- 已讲：第 01 课的全部概念；第 02 课的 HTTP 调用视角、system/user/assistant 角色、消息模型、最小请求与响应 JSON、token 用量，以及使用历史由应用维护。
-- 已验证：第 01 课全部验收项通过；第 02 课能想到角色、调用地址和 token 用量，能判断 tokens 随输入上下文增加而增加、只发最新消息会使模型丢失上一轮信息。经反馈需区分：地址属于 HTTP URL 而非请求体；历史不是响应返回的字段，需要应用保存并随下一轮请求重发。
-- 待验收：第二轮 `messages` 漏掉了第一轮的 `user` 和 `assistant`，需要重做；通过后再写不联网的 Java 模拟 HTTP 代码。
+- 已完成：7 / 40；实验：0 / 5。第 07 课「消息体系」7.1 至 7.5 均已通过。
+- 当前：第二篇 · 第二阶段 · 第 08 课「模型适配」8.1 至 8.5 已通过，8.6 消息到 DashScope 请求进行中。
+- 已讲：第 01 课模型基础；第 02 课 HTTP 调用、请求/响应、Temperature、usage、流式协议；第 03 课用 Java `List<Message>` 维护多轮历史、对比完整历史与仅最新消息，并观察输入文本增长。 第 04 课讲解 Prompt、Context、Tool、Memory、RAG、Agent 与 Workflow 的职责边界。 第 05 课已核对 AgentScope Java 模块边界，并从根 POM 抽取顶层模块及代表性依赖。 第 05 课已区分根 POM 聚合模块树、代表性模块代码依赖、BOM 版本管理的观察点。 第 05 课阅读 `agentscope-java/AGENTS.md` 与根 POM，梳理模块层级、职责、依赖方向及 BOM 管理边界。 第 06 课定位到 quickstart 示例，初步查看 builder、system prompt、model、Toolkit 与 streamEvents 入口。 第 06 课从 `BasicChatExample.java` 观察 ReActAgent builder、用户消息入口和流式文本事件。 第 07 课初读 AgentScope Java 的 Msg/UserMessage/ContentBlock 结构及代表性行为测试。
+- 已验证：第 01、02 课验收通过。第 03 课验收通过：学员正确维护并解释 user → assistant → user 的历史顺序，说明只发最新消息会丢失标题上下文；本地程序运行得到完整历史 `String.length()` 合计 48、仅最新消息 12；能说明该值是 Java UTF-16 代码单元长度，不能当作模型 prompt_tokens，模型 tokenizer 和消息格式开销会影响实际用量。代码经检查修复后 Java 17 源码模式运行通过。 第 04 课分类题通过：A–G 分别映射到 Prompt、Context、Tool、Memory、RAG、Agent、Workflow；能说明 Prompt 与 Context 有包含关系、Memory 的相关内容按需进入 Context。 第一阶段综合验收通过：学员能说明 Java HttpClient 通过 HTTP POST 调用模型并解析响应；模型只能看到应用提供的信息；Agent 系统可协调工具调用和后续处理，实际工具由应用/运行时执行。 第 05 课证据：根 POM packaging=pom，列出 7 个顶层 modules；已确认 Harness→Core、模型扩展→Core、Durable Worker→Durable Runtime 等直接依赖，并确认 BOM 通过 dependencyManagement 导入。尚待学员区分 `<modules>`、`<dependencies>` 与 `<dependencyManagement>`。 依据已核对：根 POM `<modules>` 列有 7 个顶层模块；代表性依赖为 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime、Paw 示例→Harness/模型/渠道扩展。根 `dependencyManagement` 导入两个 BOM；其含义待学员解释。 学员已正确解释：根 `<modules>` 表示 Reactor 聚合而非根代码依赖；导入 `agentscope-bom` 管理版本而非加入运行时；实际模块依赖声明在对应 POM 的 `<dependencies>`。 第 05 课验收通过：学员正确区分 `<modules>` 聚合、子模块 `<dependencies>` 代码依赖与 `dependencyManagement` 版本管理；写出 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime，并准确概括 Core、Harness、Extensions、Durable、Examples、BOM、Distribution 职责。补充区分 `agentscope-dependencies-bom`（第三方依赖版本）与 `agentscope-bom`（AgentScope 模块版本）。 第 06 课源码证据：`agentscope-examples/documentation/src/main/java/io/agentscope/examples/documentation2/quickstart/BasicChatExample.java` 第 61–67 行组装 agent；第 47–53 行检查 `DASHSCOPE_API_KEY`；第 66 行传入空 `Toolkit`，未注册具体工具；第 83 行创建 `UserMessage`，第 86 行进入 `streamEvents`，第 89–90 行打印 `TextBlockDeltaEvent` 的增量。只读核对，未运行。 第 06 课源码题通过：学员正确说明 builder 的名称、系统提示、模型和 Toolkit 配置；识别空 Toolkit 未注册工具；定位 `UserMessage` 构造、`streamEvents` 调用和 `TextBlockDeltaEvent` 增量打印（第 83、86、89–90 行）。源码仅阅读，未运行。 第 07 课源码位置已核对（不代表概念已验收）：`Msg.java:67` 保存 role、ContentBlock 列表、metadata 等；`UserMessage.java:39–71` 将 String 包成 TextBlock 或接收多个块并固定 USER；`ContentBlock.java:60` 为 sealed 类型层级；`Msg.getTextContent()` 只拼接文本块。已读相关测试源码，未运行测试。
+- 7.1 已验证：学员正确区分 2 条消息与各自的 3、1 个内容块，并说明内容块列表能区分类型、保留顺序、便于扩展。
+- 7.2 已验证：学员预测输出 USER，说明 `Msg` 是变量声明类型，`UserMessage` 通过 `super` 传入 `MsgRole.USER`，并正确改用 `AssistantMessage` 保存助手回复。
+- 7.3 已验证：学员正确预测三行输出，说明 `getTextContent()` 按原顺序提取 `TextBlock` 的文字，用 `\n` 拼接，跳过图片但不修改原列表，因此 `getContent().size()` 仍是 4。
+- 7.4 已验证：学员识别 `TOOL` 和 `ToolResultBlock`，按 `call-3` 将 86 次阅读对应到《Redis 缓存实践》，指出 `call-2` 的结果尚未知；能区分模型的请求及参数与 Java 应用执行后的返回数据。
+- 7.5 已验证：学员为 86 次阅读正确填写消息 ID `msg-9`、调用 ID `call-3`、消息时间 `2026-12-16 10:05:00.000` 和来源 `mock`。能说明一条消息可含多项工具结果，调用 ID 用于配对具体请求；将来源放入 `metadata` 便于独立读取和扩展，不必混入正文。
+
+- 8.1 已验证：学员补全 `case "mock" -> new MockClient(name);`，正确区分声明类型 `Model` 和实际类型 `MockClient`，预测 `m.name()` 返回 `qwen-plus`。带教用 JShell 运行该分支，结果一致。
+- 8.2 已验证：学员依次预测 `true`、`create: mock:qwen-max`、`factory`，说明第一次直接返回已注册的 `ready`，第二次未命中实例和缓存，执行匹配的工厂。能区分 `==` 的引用身份判断与可重写的 `equals()`。
+- 8.3 已验证：学员正确预测 `alpha`、`beta`、`alpha` 三次解析只调用两次工厂，输出两条创建日志后为 `true`、`false`；理解相同标识第三次命中缓存。只核对源码并口头推导，未运行测试。
+- 8.4 已验证：学员正确预测 `false`、`true`、`false` 和两次工厂调用。能说明在 `ENABLED`、仅标准字段且未指定 `cacheId` 时，配置对象引用不同但字段相同可得到相同指纹；同一模型标识下更换 API Key 则缓存键不同。
+- 8.5 已验证：学员正确预测未设置 `stream` 时传给 DashScope Builder 的 `modelName=qwen-plus、stream=true`，显式 `stream(false)` 时为 `modelName=qwen-plus、stream=false`；能解释 `Boolean` 的 `null` 表示未设置，区别于显式 `false`。只读核对 `ModelCreationContext.java:50、103、238` 和 `DashScopeModelProvider.java:74、84、93`，未运行框架测试。
+- 8.6 进行中：学员已预测 `model=qwen-plus`、角色应为小写 `user`，并理解文本内容来自两个文本块；已纠正两个文本块仍属于一条 `input.messages`，内容以换行拼接。适配器职责待补答。源码与 formatter 测试只读核对，未运行测试。
 
 ## 下次从这里开始
 
-等待学员重做第二轮消息构造练习。先反馈已漏掉第一轮 `user` 和 `assistant`，并指出“上下文增加导致 token 增加”要以历史确实被重发为前提；不要提前代写答案。
+第 08 课 8.6 待补答：为什么需要用 formatter 把 `UserMessage` 转成 `DashScopeMessage`，而不是直接序列化 `UserMessage`？答完后做阶段 2 综合验收。
 
-> 第一轮本地历史是：system「你是博客助手；不确定时要说明不知道。」、user「昨天发布了什么文章？」、assistant「仅凭当前信息，我无法确认你昨天发布了什么文章。」下一轮用户问「那前天呢？」。请按顺序写出第二次请求的 `messages` 中应包含的角色和内容；这次请求的 `prompt_tokens` 与第一次相比通常会怎样变化？若只发送最新的 user 消息，模型能知道上一轮在问什么吗？
+已完成的本地实验在 `labs/lesson-02-model-http/ModelHttpDemo.java`：POST 请求经 `mockSend` 返回固定响应；运行验证过状态码 200、回复文本和 usage。它没有访问 `blog.invalid`。 第 03 课代码在 `labs/lesson-03-mini-chat/MiniChatDemo.java`，展示完整历史和仅最新消息的输入长度对比。
 
-正确顺序是 system → 第一轮 user → 第一轮 assistant → 新的 user。学员重做通过后，再进入不联网的最小 Java 模拟 HTTP 实现，路径 `labs/lesson-02-model-http/`；暂不打开 `agentscope-java/`，不联网，不申请密钥。
+下一步：进入框架前先读 `agentscope-java/AGENTS.md`。8.6 小题通过后做阶段 2 综合验收：画出从示例到模型适配层的消息路径，指出可替换的依赖。第 08 课验收通过后再更新完成课数。
 
 ## 实验里程碑
 
@@ -31,3 +42,48 @@
 - 2026-12-15｜第 02 课进行中｜已开始第 02 课，提出 HTTP 请求与响应预测题，等待作答｜无实验代码｜请求与响应字段待验证｜下次先收取预测答案，再用模拟 JSON 对照讲解。
 - 2026-12-15｜第 02 课进行中｜预测题已反馈；讲解消息角色、最小请求与响应 JSON、usage，并纠正地址位置与历史归属｜无实验代码｜待完成第二轮消息构造练习｜下次从该练习继续。
 - 2026-12-15｜第 02 课进行中｜第二轮消息构造回答漏掉第一轮 user 与 assistant；能判断只发最新消息会丢失上下文，token 增长的原则正确但要先确保历史被重发｜无实验代码｜待重做消息顺序｜下次先重做练习，通过后进入不联网的 Java 模拟 HTTP。
+- 2026-12-16｜第 02 课进行中｜复盘第二轮请求的消息构造与 token 用量，重新布置练习；无新增验收｜无实验代码｜待学员作答｜下次先逐条反馈，通过后进入不联网的 Java 模拟 HTTP。
+- 2026-12-16｜第 02 课进行中｜按学员要求跳过消息构造题（未验收）；提供本地模拟调用骨架，带教以 Java 17 源码模式验证初始 GET 返回 405｜`labs/lesson-02-model-http/ModelHttpDemo.java`｜学员修改 POST 和读取回复待验证｜下次从 `buildRequest` 的 TODO 和运行结果继续。
+- 2026-12-16｜第 02 课进行中｜学员完成 POST 请求并运行验证：状态码 200，回复内容为 `Your First Java HTTP Request`，usage 总数 23；已确认这是本地 mock，不是真实网络调用｜`labs/lesson-02-model-http/ModelHttpDemo.java`｜响应 JSON 字段尚未由 Java 代码读取；消息构造题仍未验收｜下次练习从固定响应中读取 content 和 usage 字段。
+- 2026-12-16｜第 02 课进行中｜学员提交了从固定响应提取 content 与 usage 的方法；静态检查确认字段键名与当前 fixture 对应，但运行编译发现实验文件缺少 `Pattern`、`Matcher` 导入，并留有无效的 `response.body().get` 表达式，因此尚未运行验收｜`labs/lesson-02-model-http/ModelHttpDemo.java`｜需修正编译问题并核对运行输出；正则不按 JSON 层级定位，字符串转义边界待讨论｜下次补导入、删无效表达式并运行 Java 17 源码模式。
+- 2026-12-16｜第 02 课进行中｜学员补充 `Matcher`、`Pattern` 导入并删除无效表达式后运行成功，输出 prompt_tokens=18、completion_tokens=5、assistant content=`Your First Java HTTP Request`、total_tokens=23；固定 mock 字段提取验收通过｜`labs/lesson-02-model-http/ModelHttpDemo.java`｜正则只按键名搜索，JSON 转义字符串的行为待确认｜下次用带转义引号的 content 预测提取结果并讨论适用范围。
+- 2026-12-16｜第 02 课进行中｜学员正确预测正则遇到转义引号时会提前结束匹配并留下反斜杠；正则边界理解通过｜无代码改动｜Temperature、流式协议和第 02 课整体验收仍待完成｜下次从 Temperature 参数与固定 mock 行为开始。
+- 2026-12-16｜第 02 课进行中｜学员正确指出 Temperature 应与 model、messages 同级，且当前 mock 对 0.2/0.9 返回相同固定回复与 usage；已反馈 Temperature 调节生成采样随机性，不表示想象力或知识量变化｜无代码改动｜需通过打印请求体并对比 0.2/0.9 巩固概念；流式协议和整体验收待完成｜下次修改请求体参数并运行两次。
+- 2026-12-16｜第 02 课进行中｜学员分别使用 temperature=0.2 和 0.9 打印并运行请求，确认请求体参数变化而 mock 回复和 usage 不变；Temperature 参数位置与本地 mock 行为验收通过｜`labs/lesson-02-model-http/ModelHttpDemo.java`｜流式响应的事件格式、片段拼接和 `[DONE]` 仍待理解｜下次先做三段 SSE 事件的预测题。
+- 2026-12-16｜第 02 课进行中｜学员正确总结 SSE 最终文本、按序拼接 `delta.content` 并维护累计文本，且识别 `[DONE]` 是非 JSON 的流结束标记；流式协议概念验收通过｜无代码改动｜第 02 课整体验收待完成｜下次做请求、响应、Temperature、mock 与 SSE 的整合复盘。
+- 2026-12-16｜第 02 课已完成｜学员完成整合验收：正确说明 POST URL、请求体字段、mockSend 不发真实 HTTP、固定 200/回复/usage、Temperature 未被 mock 处理，并区分非流式 `message.content` 与 SSE `delta.content` 片段拼接｜`labs/lesson-02-model-http/ModelHttpDemo.java`｜第二轮消息构造题按学员要求跳过，未单独验收｜下次从第 03 课手写多轮聊天的历史保留与重发问题开始。
+- 2026-12-16｜第 03 课进行中｜已定位到多轮聊天的第一个小目标，并提出新的虚构对话思考题，尚未收到回答｜无代码改动｜消息历史顺序、只发最新消息的后果及 token 变化待学员预测｜下次先逐条反馈，再动手维护 Java 消息列表。
+- 2026-12-16｜第 03 课进行中｜学员正确预测第二轮应重发第一轮 user、assistant 与当前 user，理解省略历史会丢失标题上下文，并说明历史增加时 prompt_tokens 通常增加｜无代码改动｜Java 消息列表实现及完整/省略历史对比待完成｜下次手写 `List<Message>` 并验证第二轮角色顺序。
+- 2026-12-16｜第 03 课进行中｜学员提交 `record Message` 与 `ArrayList` 代码；静态检查确认角色顺序及追加方式正确，未运行；指出占位 content 不足以验证历史上下文｜无文件改动｜用真实虚构对话内容构造完整历史/仅最新消息并比较，及 token 变化待验证｜下次先完成该对比，再继续 MiniChat 小实验。
+- 2026-12-16｜第 03 课进行中｜学员报告已替换占位内容并打印完整历史与仅第二轮 user 的列表；正确说明完整历史保留标题上下文，输入变长时 prompt_tokens 通常更多｜未提供代码或具体输出，尚未独立核对｜需统计两种列表的 content 字符数，并区分字符数与精确 token 数；第 02 课 mock usage 固定｜下次实现字符数对比。
+- 2026-12-16｜第 03 课进行中｜学员表示暂时不会统计列表文本长度；已给出 `for` 循环与累计变量提示，任务缩小为填写 Message 内容访问表达式｜无代码改动｜循环空位及两组长度输出待完成｜下次先检查填写的表达式，再完成打印。
+- 2026-12-16｜第 03 课进行中｜学员正确补出 `m.content()`，累计表达式为 `m.content().length()`｜无代码改动，未运行｜两组列表的统计调用与输出待完成｜下次分别打印完整历史和仅最新消息的字符串长度。
+- 2026-12-16｜第 03 课进行中｜按学员请求创建 `labs/lesson-03-mini-chat/MiniChatDemo.java` 骨架，提供 `Message` record、`totalContentLength` 累计方法及 `main` 中的 TODO；未运行未完成骨架｜实验路径已建立｜待补完整历史与 latest-only 列表、打印并运行｜下次在骨架的 `main` 中完成列表构造和输出。
+- 2026-12-16｜第 03 课进行中｜按学员请求审查并优化 `labs/lesson-03-mini-chat/MiniChatDemo.java`：移除重复局部 record、定义 latest-only 列表、使用实际对话文本、打印角色与内容、明确统计的是 `String.length()`；Java 17 源码模式运行通过，长度输出 48 与 12｜工具捕获的中文显示乱码（JVM stdout 为 GBK，工具输出解码不一致），源码和数值检查正常｜需说明字符串长度不是精确模型 token 用量｜下次从该区别及第 03 课验收开始。
+- 2026-12-16｜第 03 课已完成｜学员解释 `String.length()` 与 prompt_tokens 的区别；理解 Java 统计 UTF-16 代码单元，模型使用自身 tokenizer，消息结构也可能增加 token。结合列表对比、48/12 长度输出及代码运行，课内验收通过｜`labs/lesson-03-mini-chat/MiniChatDemo.java`｜Lab 01 MiniChat 扩展实验尚未完成，里程碑未勾选｜下次开始第 04 课「从 LLM 到 Agent」。
+- 2026-12-16｜第 04 课进行中｜核对第 03 课已验收记录并开始第 04 课；提出虚构博客问答场景的概念辨析题，尚待学员作答｜无代码改动｜Prompt、Context、Tool、Memory、RAG、Agent、Workflow 的职责边界待验证｜下次先逐项反馈，再给 Java 类比。
+- 2026-12-16｜第 04 课已完成｜学员正确将 A–G 映射到 Prompt、Context、Tool、Memory、RAG、Agent、Workflow，并说明 Memory 保存跨轮信息、按需选入当前 Context；已反馈 Prompt 常是 Context 的一部分，RAG 包含检索结果增强上下文并生成｜无代码改动｜第一阶段综合验收尚待完成；Lab 01 MiniChat 仍未完成｜下次完成不用框架调用、博客数据访问边界、Agent 与普通聊天区别的综合题。
+- 2026-12-16｜第一阶段综合验收通过｜学员说明 Java HttpClient POST 调用与响应解析、模型仅处理应用提供的信息，并区分 Agent 工具流程与普通直接回复；补充澄清实际工具由应用/Agent 运行时执行｜无代码改动｜Lab 01 MiniChat 扩展实验未完成｜下次开始第 05 课前读取 `agentscope-java/AGENTS.md`，再梳理根 POM 模块。
+- 2026-12-16｜第 05 课进行中｜已读 `agentscope-java/AGENTS.md` 并核对根 POM：顶层 packaging=pom、7 个聚合模块；对照子 POM 确认 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Runtime 等实际依赖；根 POM 有继承测试依赖并在 dependencyManagement 导入两个 BOM｜无代码改动｜学员对 modules/dependencies/dependencyManagement 的区别待验证｜下次先完成 POM 辨析题，再整理模块图。
+- 2026-12-16｜第 05 课进行中｜按用户要求先重读 `agentscope-java/AGENTS.md`，再核对根 POM：packaging=pom，7 个顶层模块；检查子 POM 确认 Harness→Core、OpenAI 扩展→Core、Durable Worker→Runtime、Paw 示例→Harness/模型/渠道扩展；根 dependencyManagement 导入项目 BOM 与第三方依赖 BOM｜无代码改动，仅静态阅读 XML｜尚待学员解释 modules、dependencies、dependencyManagement 三者区别｜下次答 POM 辨析题后绘制简化模块图。
+- 2026-12-16｜第 05 课进行中｜学员正确说明 `<modules>` 是 Reactor 聚合而非代码依赖、BOM import 管理版本而非加入运行时，实际模块依赖声明于相应 POM 的 `<dependencies>`｜无代码改动｜简化模块图及模块职责待验收｜下次标出三条已核对依赖方向并概括七类模块职责。
+- 2026-12-16｜第 05 课已完成｜学员正确给出 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime，并概括模块职责；已补充区分第三方 `agentscope-dependencies-bom` 与项目模块 `agentscope-bom`｜根及代表性子 POM 已核对，无代码改动｜无课内待验收；Lab 01 MiniChat 扩展实验未完成｜下次开始第 06 课并按 `agentscope-java/AGENTS.md` 定位 `BasicChatExample.java`。
+- 2026-12-16｜第 06 课进行中｜先按续课流程读 `agentscope-java/AGENTS.md`，定位并只读检查 `BasicChatExample.java`：builder 配置位于 61–67 行；空 Toolkit 无具体注册工具；输入在 83 行构造，86 行进入 `streamEvents`，89–90 行打印增量文本；源码检查发现运行依赖 `DASHSCOPE_API_KEY`，因此未运行｜`agentscope-java/agentscope-examples/documentation/src/main/java/io/agentscope/examples/documentation2/quickstart/BasicChatExample.java`｜builder 项及事件流路径待学员复述｜下次回答四个源码定位问题，不运行、不申请密钥。
+- 2026-12-16｜第 06 课已完成｜学员正确说明 BasicChatExample 的 builder 配置、空 Toolkit 无实际注册工具，并定位 UserMessage、streamEvents 与 TextBlockDeltaEvent 增量输出；源码只读，未运行｜`agentscope-java/agentscope-examples/documentation/src/main/java/io/agentscope/examples/documentation2/quickstart/BasicChatExample.java`｜无课内待验收；阶段 2 总验收留到第 08 课｜下次开始第 07 课，定位 Msg/UserMessage/内容块及测试。
+- 2026-12-16｜第 07 课进行中｜先读 `agentscope-java/AGENTS.md`，再定位并只读核对 Msg/UserMessage/ContentBlock/MsgRole 定义和 MsgTest、MsgSubclassesTest、RoleContentValidationTest、ContentBlockEqualityTest；确认 UserMessage(String) 包装 TextBlock、ContentBlock 为 sealed 类型、getTextContent 只拼 TextBlock｜未改源码、未运行测试｜需理解有序多模态块与纯文本提取的区别｜下次回答 text+image UserMessage 的 getContent/getTextContent 预测题。
+- 2026-12-16｜第 07 课进行中｜学员反馈前一轮用类名、路径和行号堆信息，难以理解；已调整讲法为先 Java DTO 类比、每次一个概念、再核对少量对应源码｜未改源码或运行测试｜Msg 外壳、ContentBlock 类型化内容和文本提取仍待理解｜下次先说明为何消息内容建模为有序类型列表。
+- 2026-12-16｜第 07 课重讲，进行中｜从 `labs/lesson-03-mini-chat/MiniChatDemo.java` 的 `Message` 和 `fullHistory` 对照单条图文消息，用 `UserMessage(String)` 和 `MsgSubclassesTest.userMessage_text` 核对纯文本也用一个块表示｜只读源码和测试，未运行｜学员尚未作答｜下次先反馈消息条数与每条内容块数。
+- 2026-12-16｜第 07 课 7.1 通过，7.2 进行中｜学员正确回答 2 条消息、用户的 TextBlock/ImageBlock/ImageBlock、助手的 TextBlock，并解释类型、顺序和扩展性。从 `BasicChatExample.java:83` 讲解 `Msg` 和两个角色子类，对照 `UserMessage.java:47`、`AssistantMessage.java:45` 和 `MsgSubclassesTest` 两个角色断言｜只读源码和测试，未运行；无新增实验｜下次先反馈助手回复误用 UserMessage 的判断题。
+- 2026-12-16｜第 07 课 7.2 通过，7.3 进行中｜学员准确说明角色的构造来源并改用 AssistantMessage。沿用架构图消息，对照 `Msg.java:327`、`Msg.java:569` 和 `MsgTest.java:131` 的混合内容测试，讲解完整内容列表与文本提取｜只读源码和测试，未运行；无新增实验｜下次先反馈先读文字再数内容块的输出预测题。
+- 2026-12-16｜第 07 课 7.3 通过｜学员预测控制台依次输出「请对比下面两张架构图。」「重点看部署方式。」「4」，并解释文本按序换行拼接、图片被跳过且原列表不变｜口头推导，未运行测试，无新增实验｜本次仅更新记录；下次从 7.4 工具请求与结果开始。
+- 2026-12-16｜第 07 课 7.4 进行中｜用《Java 线程池实践》模拟查询 128 次阅读，对照 `AssistantMessage` 中的 `ToolUseBlock` 和 `ToolResultMessage` 中的 `ToolResultBlock`，说明调用 ID 的作用｜只读核对 `ToolUseBlock.java:83`、`ToolResultMessage.java:39` 和 `MsgSubclassesTest.java:93、127`；未运行测试、未访问博客，无新增实验｜待学员回答两次同名工具调用的结果配对题。
+- 2026-12-16｜第 07 课 7.4 通过，7.5 进行中｜学员正确区分工具请求和实际结果，按调用 ID 配对并识别尚未返回的查询。用一条消息携带两项结果讲解消息 ID、时间戳、元数据及调用 ID｜只读核对 `Msg.java:300、336、345`、`ToolResultMessage.java:122` 和 `MsgSubclassesTest.java:283`；未运行测试，无新增实验｜下次先反馈 86 次阅读的日志题。
+- 2026-12-16｜第 07 课已完成，7.1 至 7.5 全部通过｜学员正确填写 86 次阅读的四个日志字段，解释消息与工具调用的标识范围，以及元数据与正文分离的用途。已复盘角色、内容块、文本提取、工具配对与消息附加信息｜概念与代码推导验收，未运行框架测试，无新增实验｜本课无待验收项，阶段 2 综合验收待第 08 课后进行｜下次从第 08 课模型标识如何对应到实例开始。
+- 2026-12-17｜第 08 课 8.1 进行中｜从 Java 简单工厂对照 `BasicChatExample.java:65`：`ReActAgent.java:7030` 保存标识，运行时 `getModel` 第 6227 行交给注册表。首次创建且无自定义匹配时，`ModelRegistry.java:508` 调用提供方，`DashScopeModelProvider.java:75` 提取模型名，第 93 行调用构建器，`DashScopeChatModel.java:864` 创建对象。只读核对 `DashScopeModelProviderTest.java:76` 及类型和名称断言，未运行框架测试｜带教在本地 JShell 运行教学版工厂，两个标识分别得到 `DashClient: qwen-plus` 和 `DashClient: qwen-max`；无新增实验文件，未调用模型服务｜学员对实现类和构造参数的区分待验收｜下次先反馈 `mock:qwen-plus` 分支和 `m.name()` 预测。
+- 2026-12-17｜第 08 课 8.1 通过，8.2 进行中｜学员正确补全模拟工厂分支、区分声明类型与实际类型并预测模型名。带教在 JShell 实测 `MockClient` 和 `qwen-plus`。对照 `ModelRegistry.java:405、505` 与 `ModelRegistryTest.java:75` 讲解现成实例和创建规则｜JShell 临时示例，无新增实验文件；未运行框架测试｜两次解析的输出顺序及工厂执行时机待验收｜下次先反馈 `mock:qwen-plus` 和 `mock:qwen-max` 的输出预测。
+- 2026-12-17｜第 08 课 8.2 通过，8.3 预测题待答｜学员正确解释已注册实例优先、工厂执行时机及 `==` 的用途。只读核对 `ModelRegistry.java:405、505`、`ModelRegistryTest.java:75、116`，从 `assertSame` 引出重复解析问题｜无新增实验文件，未运行框架测试｜实例缓存与注册实例的区别待验收｜下次先反馈 `alpha → beta → alpha` 的输出与工厂执行次数。
+- 2026-12-17｜第 08 课 8.3 通过，8.4 进行中｜学员正确预测 `create: local:alpha`、`create: local:beta`、`true`、`false`，说明 `alpha`、`beta` 分别首次创建，而第三次 `alpha` 命中缓存；仅源码阅读与口头推导，未运行测试。只读核对 `ModelCreationContext` API key 字段、`ModelRegistry.resolve(modelId, context)` 和 `ModelRegistryTest.resolve_withEnabledCachePolicyAndStandardFields_derivesSafeCacheKey`，开始讲解创建上下文与缓存键｜无新增实验文件。发现工作区中 `agentscope-java/agentscope-core/src/test/java/io/agentscope/core/model/ModelRegistryTest.java` 有未提交修改，已将原 `assertSame` 改成控制台输出；带教未修改、未运行。后续练习应在聊天或 `labs/` 中完成，不改上游测试｜上下文相同/不同 API key 时的实例身份待验收；不使用真实密钥｜下次先预测相同模型标识与两个虚构 API key 的解析是否复用实例。
+- 2026-12-17｜第 08 课 8.4 通过，8.5 进行中｜学员正确区分配置对象引用、配置指纹和模型实例，解释两次工厂调用。对照 `ModelRegistryTest.java:494` 与 `ModelRegistry.java:892` 核对缓存条件，再从 `ModelRegistry.java:508` 追踪到 `DashScopeModelProvider.java:75、84、93`。`DashScopeModelProviderTest.java:60` 检查类型、模型名和上下文窗口，未直接断言 `stream`｜聊天预测题，无新增实验文件；只读核对，未运行框架测试｜模型名与流式默认值的推导待验收｜下次先反馈未设置 `stream` 和显式 `false` 的对照题。
+- 2026-12-17｜第 08 课 8.5 通过｜学员正确区分 `stream` 未设置和显式关闭，解释 `Boolean` 的三态以及 `qwen-plus` 的来源｜聊天预测题，无新增实验文件｜无 8.5 待验收项｜下次从 8.6 模型适配器开始。
+- 2026-12-17｜第 08 课 8.6 进行中｜本地 `2.1.0-SNAPSHOT`：从 `UserMessage.java:39` 和 `Model.java:34` 追到 `DashScopeChatModel.java:316、323`；核对 `DashScopeMessageConverter.java:271、287、315` 的角色和文本转换、`DashScopeChatFormatter.java:425` 的请求组装、`DashScopeHttpClient.java:689、312` 的序列化与流式传输。对照 `DashScopeChatFormatterTest.java:70` 的单条纯文本断言｜只读源码与测试，未运行框架测试或访问模型服务，无新增实验文件｜待验证消息条数与请求字段归属｜下次先反馈一条消息含两个文本块的预测题。
+- 2026-12-17｜第 08 课 8.6 进行中｜学员回答 `qwen-plus`、`usre`、两文本块内容和两条消息；已确认模型名正确，纠正角色应为 `user`、两个块属于一条 `DashScopeMessage` 且内容按 `\n` 拼接。已解释 `UserMessage` 与 DashScope 请求 DTO 的协议边界，待学员用一句话复述 formatter 的必要性｜无新增实验文件；只读源码与测试，未运行框架测试或访问模型服务｜8.6 适配器职责待验收｜下次补答“内部消息对象为何不能直接作为服务商请求”。
