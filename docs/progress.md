@@ -1,12 +1,13 @@
 # 学习进度
 
-- 已完成：8 / 40；实验：0 / 5。第 08 课「模型适配」8.1 至 8.6 均已通过。
-- 当前：第二篇 · 第三阶段「执行机制」· 第 09 课 Reactor 进行中，9.1 至 9.6 已通过；9.7 取消已开始，待核对预测。
+- 已完成 10 / 40 课，实验 0 / 5。第 09 课 Reactor 的 9.1 至 9.9、第 10 课的 10.1 至 10.2 均已通过。
+- 当前在第二篇 · 第三阶段「执行机制」· 第 11 课之前。第 10 课已完成，已掌握模板方法、公共生命周期和子类扩展点。
 - 已讲：第 01 课模型基础；第 02 课 HTTP 调用、请求/响应、Temperature、usage、流式协议；第 03 课用 Java `List<Message>` 维护多轮历史、对比完整历史与仅最新消息，并观察输入文本增长。 第 04 课讲解 Prompt、Context、Tool、Memory、RAG、Agent 与 Workflow 的职责边界。 第 05 课已核对 AgentScope Java 模块边界，并从根 POM 抽取顶层模块及代表性依赖。 第 05 课已区分根 POM 聚合模块树、代表性模块代码依赖、BOM 版本管理的观察点。 第 05 课阅读 `agentscope-java/AGENTS.md` 与根 POM，梳理模块层级、职责、依赖方向及 BOM 管理边界。 第 06 课定位到 quickstart 示例，初步查看 builder、system prompt、model、Toolkit 与 streamEvents 入口。 第 06 课从 `BasicChatExample.java` 观察 ReActAgent builder、用户消息入口和流式文本事件。 第 07 课初读 AgentScope Java 的 Msg/UserMessage/ContentBlock 结构及代表性行为测试。第 09 课对比 `Mono`、`Flux`，追踪 `Model.stream()` 和 DashScope 流式/非流式实现，结合响应解析对比 `Flux.map` 与 `Flux.flatMap`。
 - 已验证：第 01、02 课验收通过。第 03 课验收通过：学员正确维护并解释 user → assistant → user 的历史顺序，说明只发最新消息会丢失标题上下文；本地程序运行得到完整历史 `String.length()` 合计 48、仅最新消息 12；能说明该值是 Java UTF-16 代码单元长度，不能当作模型 prompt_tokens，模型 tokenizer 和消息格式开销会影响实际用量。代码经检查修复后 Java 17 源码模式运行通过。 第 04 课分类题通过：A–G 分别映射到 Prompt、Context、Tool、Memory、RAG、Agent、Workflow；能说明 Prompt 与 Context 有包含关系、Memory 的相关内容按需进入 Context。 第一阶段综合验收通过：学员能说明 Java HttpClient 通过 HTTP POST 调用模型并解析响应；模型只能看到应用提供的信息；Agent 系统可协调工具调用和后续处理，实际工具由应用/运行时执行。 第 05 课证据：根 POM packaging=pom，列出 7 个顶层 modules；已确认 Harness→Core、模型扩展→Core、Durable Worker→Durable Runtime 等直接依赖，并确认 BOM 通过 dependencyManagement 导入。尚待学员区分 `<modules>`、`<dependencies>` 与 `<dependencyManagement>`。 依据已核对：根 POM `<modules>` 列有 7 个顶层模块；代表性依赖为 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime、Paw 示例→Harness/模型/渠道扩展。根 `dependencyManagement` 导入两个 BOM；其含义待学员解释。 学员已正确解释：根 `<modules>` 表示 Reactor 聚合而非根代码依赖；导入 `agentscope-bom` 管理版本而非加入运行时；实际模块依赖声明在对应 POM 的 `<dependencies>`。 第 05 课验收通过：学员正确区分 `<modules>` 聚合、子模块 `<dependencies>` 代码依赖与 `dependencyManagement` 版本管理；写出 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime，并准确概括 Core、Harness、Extensions、Durable、Examples、BOM、Distribution 职责。补充区分 `agentscope-dependencies-bom`（第三方依赖版本）与 `agentscope-bom`（AgentScope 模块版本）。 第 06 课源码证据：`agentscope-examples/documentation/src/main/java/io/agentscope/examples/documentation2/quickstart/BasicChatExample.java` 第 61–67 行组装 agent；第 47–53 行检查 `DASHSCOPE_API_KEY`；第 66 行传入空 `Toolkit`，未注册具体工具；第 83 行创建 `UserMessage`，第 86 行进入 `streamEvents`，第 89–90 行打印 `TextBlockDeltaEvent` 的增量。只读核对，未运行。 第 06 课源码题通过：学员正确说明 builder 的名称、系统提示、模型和 Toolkit 配置；识别空 Toolkit 未注册工具；定位 `UserMessage` 构造、`streamEvents` 调用和 `TextBlockDeltaEvent` 增量打印（第 83、86、89–90 行）。源码仅阅读，未运行。 第 07 课源码位置已核对（不代表概念已验收）：`Msg.java:67` 保存 role、ContentBlock 列表、metadata 等；`UserMessage.java:39–71` 将 String 包成 TextBlock 或接收多个块并固定 USER；`ContentBlock.java:60` 为 sealed 类型层级；`Msg.getTextContent()` 只拼接文本块。已读相关测试源码，未运行测试。
 - 7.1 已验证：学员正确区分 2 条消息与各自的 3、1 个内容块，并说明内容块列表能区分类型、保留顺序、便于扩展。
 - 7.2 已验证：学员预测输出 USER，说明 `Msg` 是变量声明类型，`UserMessage` 通过 `super` 传入 `MsgRole.USER`，并正确改用 `AssistantMessage` 保存助手回复。
-- 7.3 已验证：学员正确预测三行输出，说明 `getTextContent()` 按原顺序提取 `TextBlock` 的文字，用 `\n` 拼接，跳过图片但不修改原列表，因此 `getContent().size()` 仍是 4。
+- 7.3 已验证：学员正确预测三行输出，说明 `getTextContent()` 按原顺序提取 `TextBlock` 的文字，用 `
+` 拼接，跳过图片但不修改原列表，因此 `getContent().size()` 仍是 4。
 - 7.4 已验证：学员识别 `TOOL` 和 `ToolResultBlock`，按 `call-3` 将 86 次阅读对应到《Redis 缓存实践》，指出 `call-2` 的结果尚未知；能区分模型的请求及参数与 Java 应用执行后的返回数据。
 - 7.5 已验证：学员为 86 次阅读正确填写消息 ID `msg-9`、调用 ID `call-3`、消息时间 `2026-12-16 10:05:00.000` 和来源 `mock`。能说明一条消息可含多项工具结果，调用 ID 用于配对具体请求；将来源放入 `metadata` 便于独立读取和扩展，不必混入正文。
 
@@ -23,15 +24,32 @@
 - 9.4 已验证：学员正确预测两次 `block()` 触发两次订阅，以及 `Mono.just(1).subscribe(...)` 的同步输出顺序，区分回调接收结果和阻塞取值。
 - 9.5 已验证：学员预测标题日志顺序及回调次数正确，补答 ID 8 的 `onNext` 为 0 次。空完成不触发 `doOnNext`，`result=null` 中的 `null` 是 `block()` 的返回值。
 - 9.6 已验证：学员准确预测 `9 error=数据库连接失败`、`8 complete`，知道 ID 9 异常终止后不会再正常完成，也不影响下一轮对 ID 8 的独立订阅。
-- 9.7 进行中：已对比上游通知完成与下游主动取消，介绍 `Disposable.dispose()` 和 `doOnCancel`，待预测停止生成时的回调。
+- 9.7 已验证。学员能区分主动停止与自然完成，正确解释两段空流均未发出数据且都正常完成，最终订阅者收到 0 次 `onNext` 和 1 次 `onComplete`。
+- 9.8 已验证。学员正确预测 `next=第一段 → stop → hide=CANCEL → after`，`onComplete`、`onError` 均为 0 次，`doFinally` 收到一次 `SignalType.CANCEL`。
+- 9.9 已验证。学员预测 `log=A → log=B → log=未设置`，`deferContextual` 回调执行 3 次，并说明三次订阅的上下文相互独立。
+- 10.1 已验证。学员正确预测 A 在 ① `call`、B 在 ② `block`，能解释 `this::doCall` 传递方法引用。实测普通调用分支在订阅后由 `flatMap` 收到消息列表时调用 `doCall`。
+- 10.2 消息传递题已验证。学员正确预测 `msgs` 里是「用三句话总结文章」，并定位到 `AgentBase.executeCallBody()` 第 474 行 `.flatMap(doCallFn)`。`this::doCall` 绑定当前实例，调用参数由 `notifyPreCall` 发出的列表提供。
+- 第 10 课综合验收已通过。学员正确说明应重写 `doCall(List<Msg>)` 返回固定回复，父类的 `final call(List<Msg>)` 保留公共生命周期，`this::doCall` 在订阅执行阶段通过多态调用具体子类实现。
 
 ## 下次从这里开始
 
-第 09 课 9.7 取消（进行中）。先核对学员的预测：下面的摘要题依次打印哪些行？`complete` 和 `error` 各出现几次，为什么？再用本地 Reactor 运行，核对取消方向及回调；进入框架前先读 `agentscope-java/AGENTS.md`。
+第 11 课开始前先复盘 `AgentBase.call`、`runLifecycle`、`doCall` 的职责边界。下一步学习构建过程，追踪 builder 到 `build()`，检查默认值、校验、模型、工具、中间件和状态初始化。进入框架前先读 `agentscope-java/AGENTS.md`，暂不展开第 12 课的一次 `call` 完整时序。
 
-第 09 课 9.7 聊天练习：`Flux<String> summary = Flux.just("第一段").concatWith(Flux.never()).doOnCancel(() -> System.out.println("cancel"));`。用 `Disposable task = summary.subscribe(...)` 订阅，三个回调分别打印 `"next=" + text`、`"error"`、`"complete"`。随后依次打印 `stop`、调用 `task.dispose()`、打印 `after`。
+第 10 课已完成。本课综合题已核对，下一步从第 11 课构建过程开始。
 
 ## 过往练习与源码入口
+
+第 10 课 10.2 聊天练习只看 `AgentBase.executeCallBody()` 第 473–475 行的普通调用分支。假设原始用户消息为「总结文章」，调用前的钩子替换了这条消息，`notifyPreCall` 发出的列表中只有「用三句话总结文章」。在 `ReActAgent.doCall` 第 1929 行停住时，`msgs` 里的文本是什么？哪行代码决定了传入的参数？
+
+第 10 课 10.1 聊天练习基于 `ReActAgentNewLoopReplyTest.callResolvesToFinalAssistantMsg()` 第 207–223 行的本地模拟模型。把第 213 行在纸上拆开，先令 `Agent a = agent;`，再看 ① `Mono<Msg> reply = a.call(List.of(userMsg));` 与 ② `Msg result = reply.block();`。`AgentBase.java` 第 245 行和 `ReActAgent.java` 第 1929 行分别会在哪一步首次命中？用一句话解释 `this::doCall` 的作用。
+
+第 09 课 9.9 聊天练习用 `Flux<String> summary = Flux.deferContextual(ctx -> { String id = ctx.getOrDefault("requestId", "未设置"); System.out.println("log=" + id); return Flux.just("第一段"); });`。用 `summary.contextWrite(ctx -> ctx.put("requestId", "A"))` 得到 `a`，同样从 `summary` 写入 `"B"` 得到 `b`。依次执行 `a.subscribe()`、`b.subscribe()`、`summary.subscribe()`。
+
+第 09 课 9.9 的 Reactor Core 3.8.6 断点建议保留在 `reactor/core/publisher/FluxContextWrite.java` 的 `subscribeOrReturn()` 第 42 行和 `FluxDeferContextual.java` 的 `subscribe()` 第 48–50 行，便于对照每次订阅的上下文。
+
+第 09 课 9.8 聊天练习中，`showSummary(Flux<String> summary)` 返回 `summary.doFinally(reason -> System.out.println("hide=" + reason.name())).subscribe(...)`，订阅的三个回调分别打印 `"next=" + text`、`"error"`、`"complete"`。执行 `Disposable task = showSummary(Flux.just("第一段").concatWith(Flux.never()));`，随后依次打印 `stop`、调用 `task.dispose()`、打印 `after`。
+
+第 09 课 9.7 聊天练习：`Flux<String> summary = Flux.just("第一段").concatWith(Flux.never()).doOnCancel(() -> System.out.println("cancel"));`。用 `Disposable task = summary.subscribe(...)` 订阅，三个回调分别打印 `"next=" + text`、`"error"`、`"complete"`。随后依次打印 `stop`、调用 `task.dispose()`、打印 `after`。9.7 验收题用 `Flux.<String>empty().concatWith(Flux.empty())`，统计一次订阅中最终订阅者收到的数据信号与完成信号。
 
 第 09 课 9.6 聊天练习：`for (int id : new int[]{9, 8})` 中，`Mono<String> query = id == 9 ? Mono.error(new IllegalStateException("数据库连接失败")) : Mono.empty();`。每轮调用一次 `query.subscribe(...)`，三个回调分别打印 `id + " next=" + title`、`id + " error=" + e.getMessage()`、`id + " complete"`。
 
@@ -104,7 +122,8 @@
 - 2026-12-17｜第 08 课 8.4 通过，8.5 进行中｜学员正确区分配置对象引用、配置指纹和模型实例，解释两次工厂调用。对照 `ModelRegistryTest.java:494` 与 `ModelRegistry.java:892` 核对缓存条件，再从 `ModelRegistry.java:508` 追踪到 `DashScopeModelProvider.java:75、84、93`。`DashScopeModelProviderTest.java:60` 检查类型、模型名和上下文窗口，未直接断言 `stream`｜聊天预测题，无新增实验文件；只读核对，未运行框架测试｜模型名与流式默认值的推导待验收｜下次先反馈未设置 `stream` 和显式 `false` 的对照题。
 - 2026-12-17｜第 08 课 8.5 通过｜学员正确区分 `stream` 未设置和显式关闭，解释 `Boolean` 的三态以及 `qwen-plus` 的来源｜聊天预测题，无新增实验文件｜无 8.5 待验收项｜下次从 8.6 模型适配器开始。
 - 2026-12-17｜第 08 课 8.6 进行中｜本地 `2.1.0-SNAPSHOT`：从 `UserMessage.java:39` 和 `Model.java:34` 追到 `DashScopeChatModel.java:316、323`；核对 `DashScopeMessageConverter.java:271、287、315` 的角色和文本转换、`DashScopeChatFormatter.java:425` 的请求组装、`DashScopeHttpClient.java:689、312` 的序列化与流式传输。对照 `DashScopeChatFormatterTest.java:70` 的单条纯文本断言｜只读源码与测试，未运行框架测试或访问模型服务，无新增实验文件｜待验证消息条数与请求字段归属｜下次先反馈一条消息含两个文本块的预测题。
-- 2026-12-17｜第 08 课 8.6 进行中｜学员回答 `qwen-plus`、`usre`、两文本块内容和两条消息；已确认模型名正确，纠正角色应为 `user`、两个块属于一条 `DashScopeMessage` 且内容按 `\n` 拼接。已解释 `UserMessage` 与 DashScope 请求 DTO 的协议边界，待学员用一句话复述 formatter 的必要性｜无新增实验文件；只读源码与测试，未运行框架测试或访问模型服务｜8.6 适配器职责待验收｜下次补答“内部消息对象为何不能直接作为服务商请求”。
+- 2026-12-17｜第 08 课 8.6 进行中｜学员回答 `qwen-plus`、`usre`、两文本块内容和两条消息；已确认模型名正确，纠正角色应为 `user`、两个块属于一条 `DashScopeMessage` 且内容按 `
+` 拼接。已解释 `UserMessage` 与 DashScope 请求 DTO 的协议边界，待学员用一句话复述 formatter 的必要性｜无新增实验文件；只读源码与测试，未运行框架测试或访问模型服务｜8.6 适配器职责待验收｜下次补答“内部消息对象为何不能直接作为服务商请求”。
 - 2026-12-17｜第 08 课 8.6 通过，阶段 2 综合验收待答｜学员正确区分单条消息转换与完整请求组装，说明直接序列化内部对象无法满足服务商协议。只读核对 `DashScopeChatFormatter.java:99、425` 和 `DashScopeHttpClient.java:689`｜聊天补答，无新增实验文件；未运行框架测试或访问模型服务｜从示例到适配层的消息路径和依赖替换待验收｜下次先反馈「什么是线程池？」箭头图和本地模拟模型替换方案。
 - 2026-12-17｜第 08 课完成，第二阶段综合验收通过｜学员口头推导「什么是线程池？」从输入到 DashScope HTTP POST 的路径，并说明本地模拟模型的替换范围。只读核对 `Model.java:34、42`、`ReActAgent.java:7005` 的实例注入及 `BasicChatExample.java:47` 的示例启动检查｜无新增实验文件，未运行框架测试或访问真实模型服务｜本阶段无待验收项｜下次从第 09 课 Reactor 的 `Mono` 与 `Flux` 开始。
 - 2026-12-17｜第 09 课 9.1 进行中｜讲解 `Mono` 与 `Flux` 的元素数量差别，核对 AgentScope `2.1.0-SNAPSHOT` 中 `Model.stream`、`ChatModelBase`、DashScope 流式与非流式分支，以及 SSE 测试断言。JShell 本地演示输出为空 Mono 完成、单条 Mono 一次 `onNext`、三条 Flux 三次 `onNext`、非流式单结果 Flux 一次 `onNext`｜使用本机 Reactor Core `3.8.6` 和框架已编译类，无新增实验文件；未运行框架测试或访问模型服务｜等待学员解释两类场景的类型选择和统一 `Flux` 返回契约｜下次先按 9.1 练习反馈，再讲 `map` 与 `flatMap`。
@@ -124,3 +143,15 @@
 - 2026-12-24｜第 09 课 9.6 进行中｜从查不到文章与数据库连接失败对比正常空完成和异常终止，介绍 `subscribe` 的数据、错误、完成回调｜聊天练习；核对 Reactor Core 3.8.6 API，本地 JShell 仅检查 `checkSignals()` 方法定义，未执行题目或框架测试，无新增实验文件｜待学员预测输出并解释终止信号归属｜下次先反馈预测，再运行核对。
 - 2026-12-24｜第 09 课 9.6 通过｜三项预测均正确。本地 JShell（Reactor Core 3.8.6）运行标题题，逐行比对输出仅 `9 error=数据库连接失败`、`8 complete`，顺序一致；9 的错误回调只打印，循环下一轮独立订阅 8｜聊天练习，无新增实验文件；核对 `reactor/core/publisher/MonoError.java:54`、`MonoEmpty.java:46` 和 `Operators.java:198、137`；阅读 `MonoErrorTest.normal`、`MonoEmptyTest.normal`，未运行框架测试｜9.6 无待验收项｜下次从 9.7 取消开始。
 - 2026-12-24｜第 09 课 9.7 进行中｜用虚构摘要的“停止生成”对比 `onComplete` 与取消请求，区分本地取消订阅与远端是否立即停算｜聊天练习；核对 Reactor Core 3.8.6 API，本地 JShell 仅检查 `checkCancel()` 方法定义，未执行练习或框架测试，无新增实验文件｜待学员预测日志顺序及完成、错误回调次数并解释｜下次先反馈预测，再运行核对。
+- 2026-12-25｜第 09 课 9.7 进行中｜学员判断 `error` 为 0 次，误将没有报错推为必有 `complete`，并将 `cancel` 放在订阅前。本地 JShell（Reactor Core 3.8.6）运行原题得到 `next=第一段 → stop → cancel → after`，`complete` 与 `error` 均为 0 次。另在取消回调中观察调用栈，确认 `reactor/core/publisher/LambdaSubscriber.java` 的 `dispose()` 第 194 行调用 `FluxPeek.java` 的 `PeekSubscriber.cancel()` 并在第 149 行执行回调｜聊天练习，无新增实验文件，未运行框架测试｜待学员区分未完成与主动取消｜下次核对仅去掉 `task.dispose()` 的变体。
+- 2026-12-25｜第 09 课 9.7 进行中｜学员预测去掉 `task.dispose()` 后输出 `next=第一段 → complete → stop → after`。本地 JShell（Reactor Core 3.8.6）实测仅 `next=第一段 → stop → after`。另加日志确认第一段流完成后已订阅 `Flux.never()`，打印 `after` 后 `task.isDisposed()` 仍为 `false`，整条流未完成｜聊天练习，无新增实验文件，未运行框架测试｜待区分方法返回与整条流完成｜下次核对保持 `dispose()` 已注释并改用 `Flux.empty()` 的预测及原因。
+- 2026-12-25｜第 09 课 9.7 进行中｜学员预测 `next=第一段 → complete → stop → after` 正确，误将空完成理解为收到空值。保持 `dispose()` 已注释，用本地 JShell（Reactor Core 3.8.6）验证四行输出，另加日志确认第一段发出一条数据后完成，第二段发出零条数据后完成，最终订阅者收到一次 `onNext` 和一次 `onComplete`｜聊天练习，无新增实验文件，未运行框架测试｜整条流的完成条件待学员解释｜下次核对两段 `empty()` 拼接时最终订阅者的信号次数与原因。
+- 2026-12-25｜第 09 课 9.7 通过｜学员正确解释两段空流均无数据且都正常完成，最终 `onNext` 为 0 次、`onComplete` 为 1 次。本地 JShell（Reactor Core 3.8.6）运行原题只打印 `complete`，另加日志和计数确认两段依次完成，最终 `onNext=0`、`onError=0`、`onComplete=1`｜聊天练习，无新增实验文件，未运行框架测试｜9.7 无待验收项｜下次从 9.8 `doFinally` 开始。
+- 2026-12-25｜第 09 课 9.8 进行中｜讲解一次订阅结束时用 `doFinally` 统一关闭提示。JShell（Reactor Core 3.8.6）实测正常示例输出 `next=第一段 → complete → hide=ON_COMPLETE`，异常示例输出 `error → hide=ON_ERROR`｜聊天练习，已核对 `FluxDoFinally` 源码和 `FluxDoFinallyTest` 测试源码，未运行框架测试，未新增实验文件｜仅检查 `predictStop()` 方法定义，取消变体待学员预测｜下次先反馈取消题，再实际运行核对。
+- 2026-12-25｜第 09 课 9.8 通过｜学员的输出顺序、结束原因及回调次数均正确。用本地 JShell（Reactor Core 3.8.6）运行取消题，逐行核对 `next=第一段 → stop → hide=CANCEL → after`，`complete` 和 `error` 均未打印，`hide=CANCEL` 仅一次｜聊天练习，无新增实验文件。核对本地 `reactor/core/publisher/FluxDoFinally.java` 的 `DoFinallySubscriber.cancel()` 第 133–136 行和 `runFinally()` 第 143–146 行，阅读 `FluxDoFinallyTest.normalCancel()`，未运行框架测试｜9.8 无待验收项｜下次从 9.9 Reactor `Context` 开始。
+- 2026-12-25｜第 09 课 9.9 进行中｜区分按线程取值的 `ThreadLocal` 与随订阅传递的 Reactor `Context`，用文章摘要记录请求 ID。JShell（Reactor Core 3.8.6）运行示例得到 `log=R7 → show=第一段`｜聊天练习，核对 `FluxContextWrite`、`FluxDeferContextual` 和 `FluxDeferContextualTest.transformDeferredWithContext()` 源码，未运行框架测试，无新增实验文件｜三次订阅题仅检查 `predict()` 方法定义，待学员预测｜下次先反馈三行日志及最后一行的理由，再运行核对。
+- 2026-12-25｜第 09 课 9.9 通过，第 09 课完成｜学员正确预测 `log=A → log=B → log=未设置`、回调执行 3 次，并解释订阅间的上下文隔离。本地 JShell（Reactor Core 3.8.6）运行三次订阅原题，逐行核对日志及次数均正确｜聊天练习，无新增实验文件，未运行框架测试｜第 09 课无待验收项，第三阶段仍在进行｜下次从第 10 课 `Agent`、`AgentBase`、`ReActAgent` 的职责分工开始。
+- 2026-12-25｜第 10 课 10.1 进行中｜核对本地 AgentScope Java `2.1.0-SNAPSHOT`，`Agent.java` 第 49 行组合能力，`CallableAgent.java` 第 147 行声明 `call(List<Msg>)`，`AgentBase.java` 第 244–245、473–475、637 行展示公共入口、回调和抽象方法，`ReActAgent.java` 第 251、1544–1551、1658、1928–1949 行展示子类接入公共流程和具体处理｜聊天练习，源码在 `agentscope-java/agentscope-core/src/`。用 JShell 和 JUnit Platform 对本地已编译类运行 `AgentBaseTest.testMultipleMessageInput` 与 `ReActAgentNewLoopReplyTest.callResolvesToFinalAssistantMsg`，两项通过。未重新编译框架，未实际打断点，未访问模型服务，未新增实验文件｜待学员解释方法引用与执行时机｜下次只核对两处断点及理由。
+- 2026-12-25｜第 10 课 10.1 通过，10.2 进行中｜学员的两处断点预测和方法引用解释正确。用 `jdb` 直接运行本地已编译的 `ReActAgentNewLoopReplyTest.callResolvesToFinalAssistantMsg()`，实际命中 `AgentBase.call` 第 245 行 → `Mono.block` 第 1769 行 → `ReActAgent.doCall` 第 1929 行。B 的栈中可见 `MonoFlatMap$FlatMapMain.onNext` 第 132 行和 `Mono.block` 第 1772 行，测试断言全部通过｜聊天练习，测试在 `agentscope-java/agentscope-core/src/test/java/io/agentscope/core/agent/ReActAgentNewLoopReplyTest.java` 第 207–223 行。仅使用本地模拟模型，临时启动类已清理，无新增实验文件｜10.2 钩子替换输入为假设情景，未实测｜下次核对 `doCall` 收到的消息和判断依据。
+- 2026-12-25｜第 10 课 10.2 消息传递题通过｜学员准确判断修改后的文本与第 474 行。用本地已编译的 AgentScope Java `2.1.0-SNAPSHOT` 和 `agentscope-java/agentscope-core/src/test/java/io/agentscope/core/agent/test/MockModel.java` 做临时验证。调用前用 `PreCallEvent.setInputMessages` 替换列表，在 `ReActAgent.doCall` 第 1929 行用 `jdb` 看到 `msgs.size() = 1`，文本为「用三句话总结文章」。模型收到相同的用户消息，调用方原列表仍是「总结文章」，断言通过｜聊天练习，临时程序已清理，未改框架。`Hook.java` 第 116–122 行注明此接口自 2.0.0 起弃用，源码指向 `MiddlewareBase`｜待验收模板方法与子类扩展点｜下次先核对固定回复题。
+- 2026-12-25｜第 10 课完成｜学员正确说明 `FixedReplyAgent` 应重写 `doCall(List<Msg>)`，由父类 `final call(List<Msg>)` 保留调用前后通知，`this::doCall` 传递当前实例的方法行为，并在订阅执行阶段通过多态调用子类实现｜聊天练习，无新增实验文件。源码核对 `AgentBase.java` 第 244–245、473–475、637 行与 `AgentBaseTest.java` 第 64、85–97 行，前置本地测试和断点验证均已通过｜第 10 课无待验收项｜下次开始第 11 课构建过程，先追踪 builder 到 `build()`。
