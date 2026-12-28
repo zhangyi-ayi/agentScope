@@ -1,7 +1,7 @@
 # 学习进度
 
 - 已完成 10 / 40 课，实验 0 / 5。第 09 课 Reactor 的 9.1 至 9.9、第 10 课的 10.1 至 10.2 均已通过。
-- 当前在第二篇 · 第三阶段「执行机制」· 第 11 课之前。第 10 课已完成，已掌握模板方法、公共生命周期和子类扩展点。
+- 当前在第二篇 · 第三阶段「执行机制」· 第 11 课 11.2 默认值与校验。已核对省略 `name()` 的结果，待预测 `agentId` 的校验时机。
 - 已讲：第 01 课模型基础；第 02 课 HTTP 调用、请求/响应、Temperature、usage、流式协议；第 03 课用 Java `List<Message>` 维护多轮历史、对比完整历史与仅最新消息，并观察输入文本增长。 第 04 课讲解 Prompt、Context、Tool、Memory、RAG、Agent 与 Workflow 的职责边界。 第 05 课已核对 AgentScope Java 模块边界，并从根 POM 抽取顶层模块及代表性依赖。 第 05 课已区分根 POM 聚合模块树、代表性模块代码依赖、BOM 版本管理的观察点。 第 05 课阅读 `agentscope-java/AGENTS.md` 与根 POM，梳理模块层级、职责、依赖方向及 BOM 管理边界。 第 06 课定位到 quickstart 示例，初步查看 builder、system prompt、model、Toolkit 与 streamEvents 入口。 第 06 课从 `BasicChatExample.java` 观察 ReActAgent builder、用户消息入口和流式文本事件。 第 07 课初读 AgentScope Java 的 Msg/UserMessage/ContentBlock 结构及代表性行为测试。第 09 课对比 `Mono`、`Flux`，追踪 `Model.stream()` 和 DashScope 流式/非流式实现，结合响应解析对比 `Flux.map` 与 `Flux.flatMap`。
 - 已验证：第 01、02 课验收通过。第 03 课验收通过：学员正确维护并解释 user → assistant → user 的历史顺序，说明只发最新消息会丢失标题上下文；本地程序运行得到完整历史 `String.length()` 合计 48、仅最新消息 12；能说明该值是 Java UTF-16 代码单元长度，不能当作模型 prompt_tokens，模型 tokenizer 和消息格式开销会影响实际用量。代码经检查修复后 Java 17 源码模式运行通过。 第 04 课分类题通过：A–G 分别映射到 Prompt、Context、Tool、Memory、RAG、Agent、Workflow；能说明 Prompt 与 Context 有包含关系、Memory 的相关内容按需进入 Context。 第一阶段综合验收通过：学员能说明 Java HttpClient 通过 HTTP POST 调用模型并解析响应；模型只能看到应用提供的信息；Agent 系统可协调工具调用和后续处理，实际工具由应用/运行时执行。 第 05 课证据：根 POM packaging=pom，列出 7 个顶层 modules；已确认 Harness→Core、模型扩展→Core、Durable Worker→Durable Runtime 等直接依赖，并确认 BOM 通过 dependencyManagement 导入。尚待学员区分 `<modules>`、`<dependencies>` 与 `<dependencyManagement>`。 依据已核对：根 POM `<modules>` 列有 7 个顶层模块；代表性依赖为 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime、Paw 示例→Harness/模型/渠道扩展。根 `dependencyManagement` 导入两个 BOM；其含义待学员解释。 学员已正确解释：根 `<modules>` 表示 Reactor 聚合而非根代码依赖；导入 `agentscope-bom` 管理版本而非加入运行时；实际模块依赖声明在对应 POM 的 `<dependencies>`。 第 05 课验收通过：学员正确区分 `<modules>` 聚合、子模块 `<dependencies>` 代码依赖与 `dependencyManagement` 版本管理；写出 Harness→Core、OpenAI 模型扩展→Core、Durable Worker→Durable Runtime，并准确概括 Core、Harness、Extensions、Durable、Examples、BOM、Distribution 职责。补充区分 `agentscope-dependencies-bom`（第三方依赖版本）与 `agentscope-bom`（AgentScope 模块版本）。 第 06 课源码证据：`agentscope-examples/documentation/src/main/java/io/agentscope/examples/documentation2/quickstart/BasicChatExample.java` 第 61–67 行组装 agent；第 47–53 行检查 `DASHSCOPE_API_KEY`；第 66 行传入空 `Toolkit`，未注册具体工具；第 83 行创建 `UserMessage`，第 86 行进入 `streamEvents`，第 89–90 行打印 `TextBlockDeltaEvent` 的增量。只读核对，未运行。 第 06 课源码题通过：学员正确说明 builder 的名称、系统提示、模型和 Toolkit 配置；识别空 Toolkit 未注册工具；定位 `UserMessage` 构造、`streamEvents` 调用和 `TextBlockDeltaEvent` 增量打印（第 83、86、89–90 行）。源码仅阅读，未运行。 第 07 课源码位置已核对（不代表概念已验收）：`Msg.java:67` 保存 role、ContentBlock 列表、metadata 等；`UserMessage.java:39–71` 将 String 包成 TextBlock 或接收多个块并固定 USER；`ContentBlock.java:60` 为 sealed 类型层级；`Msg.getTextContent()` 只拼接文本块。已读相关测试源码，未运行测试。
 - 7.1 已验证：学员正确区分 2 条消息与各自的 3、1 个内容块，并说明内容块列表能区分类型、保留顺序、便于扩展。
@@ -30,14 +30,20 @@
 - 10.1 已验证。学员正确预测 A 在 ① `call`、B 在 ② `block`，能解释 `this::doCall` 传递方法引用。实测普通调用分支在订阅后由 `flatMap` 收到消息列表时调用 `doCall`。
 - 10.2 消息传递题已验证。学员正确预测 `msgs` 里是「用三句话总结文章」，并定位到 `AgentBase.executeCallBody()` 第 474 行 `.flatMap(doCallFn)`。`this::doCall` 绑定当前实例，调用参数由 `notifyPreCall` 发出的列表提供。
 - 第 10 课综合验收已通过。学员正确说明应重写 `doCall(List<Msg>)` 返回固定回复，父类的 `final call(List<Msg>)` 保留公共生命周期，`this::doCall` 在订阅执行阶段通过多态调用具体子类实现。
+- 11.1 已验证。学员正确预测 `true`、`摘要助手`、`标题助手`，指出 `build()` 通过副本创建对象。补充区分引用和字段：`name()` 返回 `this`，改名不改变 `b == alias`；每个 Agent 构造时保存自己的名称。
+- 11.2 进行中。学员正确预测只传 `MockModel` 时构建成功、`getName()` 为 `null`，能从 Builder 字段和 `buildInstance()` 开始查找。已补充：还需核对构造器、父类和实际读取的字段。此例中的 `"ReActAgent"` 是 `defaultSessionId` 的兜底值，不是 Agent 名称。
 
 ## 下次从这里开始
 
-第 11 课开始前先复盘 `AgentBase.call`、`runLifecycle`、`doCall` 的职责边界。下一步学习构建过程，追踪 builder 到 `build()`，检查默认值、校验、模型、工具、中间件和状态初始化。进入框架前先读 `agentscope-java/AGENTS.md`，暂不展开第 12 课的一次 `call` 完整时序。
+第 11 课 11.2 默认值与校验。先逐条核对下方 `agentId` 题的预测，结合 `ReActAgent.Builder.agentId`、`buildInstance`、`ReActAgent` 与 `AgentBase` 的构造器定位实际校验，再用本地 `MockModel` 验证。进入框架前先读 `agentscope-java/AGENTS.md`。不展开第 12 课的调用时序。
 
-第 10 课已完成。本课综合题已核对，下一步从第 11 课构建过程开始。
+第 11 课 11.2 校验题：`var b = ReActAgent.builder().model(new MockModel("ok"));` ① `b.agentId("blog helper");` ② `try (var agent = b.build()) { System.out.println(agent.getAgentId()); }`。ID 中间有一个空格，预测执行结果；若抛异常，指出最先出错的步骤和真正校验的方法。
 
 ## 过往练习与源码入口
+
+第 11 课 11.2 聊天练习：`try (var agent = ReActAgent.builder().model(new MockModel("ok")).build()) { System.out.println(agent.getName()); }`。只传模型，不调用 `name()`，预测 `build()` 能否成功；如果成功，`getName()` 会打印什么？
+
+第 11 课 11.1 聊天练习：`var b = ReActAgent.builder().model(new MockModel("ok")); var alias = b.name("摘要助手");` 然后按顺序在 `try` 的资源列表中执行 `var first = b.build(); var second = alias.name("标题助手").build()`。在 `try` 中依次打印 `b == alias`、`first.getName()`、`second.getName()`。请预测三行输出，并解释第二次 `name()` 是否会影响 `first`。
 
 第 10 课 10.2 聊天练习只看 `AgentBase.executeCallBody()` 第 473–475 行的普通调用分支。假设原始用户消息为「总结文章」，调用前的钩子替换了这条消息，`notifyPreCall` 发出的列表中只有「用三句话总结文章」。在 `ReActAgent.doCall` 第 1929 行停住时，`msgs` 里的文本是什么？哪行代码决定了传入的参数？
 
@@ -155,3 +161,6 @@
 - 2026-12-25｜第 10 课 10.1 通过，10.2 进行中｜学员的两处断点预测和方法引用解释正确。用 `jdb` 直接运行本地已编译的 `ReActAgentNewLoopReplyTest.callResolvesToFinalAssistantMsg()`，实际命中 `AgentBase.call` 第 245 行 → `Mono.block` 第 1769 行 → `ReActAgent.doCall` 第 1929 行。B 的栈中可见 `MonoFlatMap$FlatMapMain.onNext` 第 132 行和 `Mono.block` 第 1772 行，测试断言全部通过｜聊天练习，测试在 `agentscope-java/agentscope-core/src/test/java/io/agentscope/core/agent/ReActAgentNewLoopReplyTest.java` 第 207–223 行。仅使用本地模拟模型，临时启动类已清理，无新增实验文件｜10.2 钩子替换输入为假设情景，未实测｜下次核对 `doCall` 收到的消息和判断依据。
 - 2026-12-25｜第 10 课 10.2 消息传递题通过｜学员准确判断修改后的文本与第 474 行。用本地已编译的 AgentScope Java `2.1.0-SNAPSHOT` 和 `agentscope-java/agentscope-core/src/test/java/io/agentscope/core/agent/test/MockModel.java` 做临时验证。调用前用 `PreCallEvent.setInputMessages` 替换列表，在 `ReActAgent.doCall` 第 1929 行用 `jdb` 看到 `msgs.size() = 1`，文本为「用三句话总结文章」。模型收到相同的用户消息，调用方原列表仍是「总结文章」，断言通过｜聊天练习，临时程序已清理，未改框架。`Hook.java` 第 116–122 行注明此接口自 2.0.0 起弃用，源码指向 `MiddlewareBase`｜待验收模板方法与子类扩展点｜下次先核对固定回复题。
 - 2026-12-25｜第 10 课完成｜学员正确说明 `FixedReplyAgent` 应重写 `doCall(List<Msg>)`，由父类 `final call(List<Msg>)` 保留调用前后通知，`this::doCall` 传递当前实例的方法行为，并在订阅执行阶段通过多态调用子类实现｜聊天练习，无新增实验文件。源码核对 `AgentBase.java` 第 244–245、473–475、637 行与 `AgentBaseTest.java` 第 64、85–97 行，前置本地测试和断点验证均已通过｜第 10 课无待验收项｜下次开始第 11 课构建过程，先追踪 builder 到 `build()`。
+- 2026-12-28｜第 11 课 11.1 进行中｜复盘 `AgentBase.call`、`runLifecycle` 与 `doCall`。基于本地 `2.1.0-SNAPSHOT` 已编译类，用 `jdb` 追踪单次构建，依次命中 `ReActAgent.java` 第 6742、6951、7006、7718、6895、7775、436 行，确认 `buildInstance()` 在 Builder 副本上执行。构建后名称为「文章助手」，与传入的模型是同一实例，`MockModel.stream` 调用 0 次｜聊天练习，源码在 `agentscope-java/agentscope-core/src/`，JUnit Platform 运行 `ReActAgentNewLoopBuilderTest.builderPopulatesAllNewCoreFields()` 第 74–103 行，1 项通过。未重编框架，未访问模型服务，临时启动类已清理，无新增实验文件｜复用构建器题未运行，待学员作答｜下次核对三行输出及理由。
+- 2026-12-28｜第 11 课 11.1 通过，11.2 待预测｜学员答对构建器复用题。用 `agentscope-java/agentscope-core/src/test/java/io/agentscope/core/agent/test/MockModel.java` 和本地已编译类运行原题，输出 `true → 摘要助手 → 标题助手`。对照验证改名前后原构建器与别名的 `==` 都是 `true`，通过别名改名后从原变量构建得到新名称，原 Agent 的名称仍不变；同名的 `copy()` 与原构建器不是同一对象。`ReActAgent.java` 第 6950–6953、7717–7719、7775、436 行和 `AgentBase.java` 第 177 行已核对｜聊天练习，临时验证类已清理，无新增实验文件｜已解释引用相等不等于比较字段或物理地址，省略名称的下一题未实测｜下次先核对不调用 `name()` 的结果。
+- 2026-12-28｜第 11 课 11.2 省略名称题通过，校验题待预测｜学员正确预测构建成功及 `getName()` 返回 `null`。用本地 `2.1.0-SNAPSHOT` 已编译类和 `MockModel` 运行原题，断言 `getName() == null`、`getDefaultSessionId()` 为 `"ReActAgent"`、模型调用 0 次均通过。核对 `ReActAgent.java` 第 6778、6899、436、470–473 行和 `AgentBase.java` 第 177、220–221 行｜聊天练习，源码在 `agentscope-java/agentscope-core/src/`，临时程序已清理，无新增实验文件。另运行 `ReActAgentNewLoopBuilderTest.builderAppliesDefaultsWhenConfigsOmitted()`，1 项通过；该测试显式设置名称，不是省略名称的验证依据｜查校验不能止于 `buildInstance()`；含空格的 `agentId` 题未实测｜下次先核对校验时机与位置。
